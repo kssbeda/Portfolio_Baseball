@@ -1,0 +1,45 @@
+name: Android Portfolio Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: self-hosted
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unity EditMode tests
+        shell: bash
+        run: |
+          "$UNITY_PATH" \
+            -batchmode \
+            -nographics \
+            -quit \
+            -projectPath "$GITHUB_WORKSPACE" \
+            -runTests \
+            -testPlatform EditMode \
+            -testResults "$GITHUB_WORKSPACE/TestResults.xml"
+
+      - name: Build Android APK
+        shell: bash
+        run: |
+          "$UNITY_PATH" \
+            -batchmode \
+            -nographics \
+            -quit \
+            -projectPath "$GITHUB_WORKSPACE" \
+            -executeMethod PortfolioBaseball.Editor.CIBuild.PerformAndroidBuild \
+            -buildPath "$GITHUB_WORKSPACE/Builds/Android/PortfolioBaseball-CI.apk" \
+            -logFile "$GITHUB_WORKSPACE/unity-build.log"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PortfolioBaseball-Android
+          path: |
+            Builds/Android/PortfolioBaseball-CI.apk
+            TestResults.xml
+            unity-build.log
