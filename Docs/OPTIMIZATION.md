@@ -1,41 +1,45 @@
-# Optimization Notes
+# 최적화 및 런타임 설계
 
-## Implemented
+이 문서는 현재 프로젝트에 적용된 런타임 구조와 최적화 관점을 정리합니다.
 
-### 1. Baseball pooling
-The same pooled `Baseball` component transitions from manually-driven pitch motion into
-Rigidbody batted-ball simulation. Contact does not instantiate a replacement ball.
+## 공 재사용
 
-### 2. No scene-wide runtime searches
-Dependencies are serialized or injected from the composition root. There is no
-`GameObject.Find`, `FindObjectOfType`, or runtime service locator in the gameplay loop.
+투구에 사용한 `Baseball` 오브젝트를 타격 시 새로 생성하지 않고 동일한 오브젝트를 타구 물리 상태로 전환해 사용합니다.
 
-### 3. GC-conscious hot paths
-The repeated gameplay path avoids LINQ, per-frame closures, string concatenation, and
-temporary collections.
+반복되는 투구/타격 과정에서 불필요한 생성과 제거를 줄이는 것이 목적입니다.
 
-### 4. Pure rule model
-`MatchModel` is plain C#, reducing MonoBehaviour overhead and making rule tests cheap.
+## 게임플레이 의존성
 
-### 5. Bounded pool
-The object pool has a maximum size. Excess objects are destroyed only outside the normal
-steady-state path rather than allowing unbounded retained memory.
+반복 실행되는 게임플레이 구간에서 불필요한 전체 씬 검색을 최소화하고, 필요한 참조를 명시적으로 연결해 사용합니다.
 
-### 6. Event lifetime discipline
-All runtime event subscriptions are paired with unsubscription.
+## 반복 실행 구간의 할당 관리
 
-### 7. Camera damping
-Camera interpolation uses exponential damping and does not allocate per frame.
+매 프레임 반복되는 이동과 판정 코드에서는 임시 컬렉션이나 불필요한 문자열 생성을 피하는 방향으로 구성했습니다.
 
-## Profiler evidence to capture before publishing
+## 규칙과 화면 표현 분리
 
-Capture these in Unity Profiler on a representative desktop/mobile target:
+볼/스트라이크/아웃, 이닝, 점수와 베이스 상태 같은 경기 규칙은 화면 오브젝트의 상태에 직접 의존하지 않도록 분리했습니다.
 
-| Scenario | CPU Main Thread | GC Alloc/frame | Physics | Draw Calls | Memory |
-|---|---:|---:|---:|---:|---:|
-| Idle batting view | TBD | target 0 B | TBD | TBD | TBD |
-| Pitch flight | TBD | target 0 B | TBD | TBD | TBD |
-| Batted-ball flight | TBD | target 0 B | TBD | TBD | TBD |
-| 100 repeated pitches | TBD | target stable | TBD | TBD | stable |
+이를 통해 규칙 테스트와 화면 표현을 별도로 확인하기 쉽도록 했습니다.
 
-Do not publish invented numbers. Record actual measurements and attach profiler screenshots.
+## 이벤트 생명주기
+
+런타임 이벤트를 등록한 객체는 사용이 끝날 때 해제하도록 관리해 씬 전환이나 반복 플레이에서 이벤트가 중복 호출되지 않도록 합니다.
+
+## 카메라 이동
+
+카메라의 추적과 전환은 프레임마다 불필요한 객체를 만들지 않는 방식으로 처리합니다.
+
+## 실제 포트폴리오에서 강조하는 부분
+
+이 프로젝트에서는 측정하지 않은 성능 수치를 포트폴리오 성과처럼 기재하지 않습니다.
+
+대신 다음과 같은 실제 구현 구조를 보여주는 데 초점을 맞춥니다.
+
+- 투구 공 재사용
+- 게임플레이 시스템 책임 분리
+- 물리 상태 전환 관리
+- 수비수의 미래 위치 예측
+- 공통 필드 좌표계
+- 단일 페어/파울 판정 경로
+- 반복 플레이에서 발생한 오류의 로그 기반 추적

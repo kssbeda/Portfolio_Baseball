@@ -1,36 +1,39 @@
-# Korean UI
+# 한글 UI 구성
 
-All player-facing gameplay text in the demo is Korean.
+게임에서 플레이어에게 표시되는 주요 문구는 한국어를 기준으로 구성했습니다.
 
-Examples:
+## 경기 화면
 
-- `투구`
-- `스윙`
-- `캐릭터 변경`
-- `볼`
-- `스트라이크`
-- `아웃`
-- `파울`
-- `헛스윙`
-- `1루타 / 2루타 / 3루타`
-- `홈런`
-- `1회 초 / 1회 말`
-- `원정 / 홈`
+- 화면을 터치하면 상대 투수가 투구합니다
+- 화면을 터치한 후 코스를 정하고 투구하세요
+- 투구
+- 스윙
+- 아웃
+- 볼
+- 스트라이크
+- 파울
+- 헛스윙
+- 1루타 / 2루타 / 3루타
+- 홈런
+- 1회 초 / 1회 말
 
-Strings are centralized in:
+## 스코어보드
 
-```text
-Assets/BaseballGame/Runtime/UI/GameTextKo.cs
-```
+좌측 상단의 컴팩트한 스코어보드에서 다음 정보를 표시합니다.
 
-## Korean TMP font handling
+- 현재 이닝
+- Blue / Red 점수
+- 공격/수비 상태
+- 타순 및 좌/우타
+- 베이스 주자
+- B / S / O
 
-The demo adds `KoreanTmpFontBootstrap`.
+## 준비 조작
 
-At runtime it attempts to create a dynamic TMP font asset from Korean-capable fonts installed
-on the operating system. This avoids bundling a separate font file in the source portfolio.
+별도의 준비 버튼은 사용하지 않습니다.
 
-Preferred system font names include common Korean fonts across Android, Windows, macOS/iOS.
+플레이 준비 상태에서 화면을 터치하거나 클릭하면 다음 투구 또는 투구 준비 단계로 진행합니다.
 
-If no compatible OS font is found, the project logs a warning and leaves the existing TMP
-font in place.
+## 한글 폰트
+
+`KoreanUiFontBootstrap`에서 실행 환경의 한글 표시가 가능한 시스템 폰트를 사용하도록 구성했습니다. 포트폴리오 저장소에 별도의 폰트 파일을 포함하지 않아도 한글 UI를 표시할 수 있도록 한 구조입니다.

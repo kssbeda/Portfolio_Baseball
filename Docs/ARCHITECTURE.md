@@ -1,65 +1,70 @@
-# Architecture — Portfolio Baseball
+# 프로젝트 구조
 
-## Runtime flow
+이 문서는 현재 야구 게임의 주요 런타임 구조와 각 시스템의 역할을 설명합니다.
+
+## 전체 경기 흐름
 
 ```text
-DemoKeyboardInput / Input System
-        |
-        v
-PitchController ------> PitchSnapshot ------> BattingController
-        |                                      |
-        |                                      v
-        |                               ContactResult
-        |                                      |
-        +------ live pooled Baseball <----------+
-                       |
-                       v
-             BattedBallFlightController
-                       |
-                       v
-                BattedBallResult
-                       |
-                       v
-                 PlayResolver
-                       |
-                       v
-                  MatchModel
-                       |
-                       v
-                  GameSignals
-                       |
-                       v
-                  HUDPresenter
+메인 화면
+→ 이닝 선택
+→ 로딩
+→ 경기 시작
+→ 화면 터치
+→ 투구 / 타격
+→ 타구 판정
+→ 수비 / 주루 / 송구
+→ 결과 반영
+→ 다음 타석 또는 공수 교대
+→ 경기 종료
+→ 결과 화면
 ```
 
-## Responsibility boundaries
+## 주요 시스템
 
-### MatchModel
-Pure C# domain rules. Owns balls, strikes, outs, innings, score, and base occupancy.
+### ReadyToPlayGameController
+경기의 전체 상태를 관리합니다.
+
+- 공격/수비 전환
+- 투구와 타격 시작
+- 타구 결과 처리
+- 볼/스트라이크/아웃
+- 이닝 진행
+- 다음 타석 준비
+
+준비 상태에서는 별도의 버튼 없이 화면 터치/클릭으로 다음 플레이를 시작합니다.
 
 ### PitchController
-Owns only the pitch lifecycle and its pooled ball until contact.
+투구 생성과 이동을 담당합니다. 타격이 발생하면 공의 제어권을 타구 시스템으로 넘깁니다.
 
 ### BattingController
-Owns swing timing and converts timing/player stats into contact parameters.
+9분할 타격 영역과 스윙 입력을 처리하고 타격 품질, 타구 속도, 발사각, 좌우 방향을 계산합니다.
 
 ### BattedBallFlightController
-Receives ownership of the live baseball after contact, switches it to Rigidbody simulation,
-and resolves the landing result.
+타격된 공의 물리 이동, 첫 지면 접촉, 담장 충돌과 타구 진행 상태를 관리합니다.
 
-### PlayResolver
-Maps physical/gameplay results to baseball rules. This keeps field simulation separate from
-score/count rules.
+### BaseballFieldFrame
+홈과 베이스를 기준으로 야구장의 공통 좌표계를 제공합니다. 타구 방향, 수비 위치, 페어/파울 판정이 같은 방향 기준을 사용하도록 합니다.
 
-### BaseballGameInstaller
-Composition root. Wires dependencies once and keeps the scene free of service locators and
-global searches.
+### BaseballFairFoulRule
+실제 첫 유효 지면 접촉 위치를 기준으로 페어/파울을 판정합니다.
 
-## Senior-engineering discussion points
+### FieldingCoordinator
+타구 방향과 예상 처리 위치를 기준으로 담당 수비수를 결정하고 다른 수비수의 커버 역할을 조정합니다.
 
-- Pure domain logic can be tested without scene loading.
-- Runtime object ownership is explicit: PitchController -> BattedBallFlightController -> Pool.
-- Events are instance-scoped, avoiding static-event lifetime leaks.
-- Repeated ball lifecycle is pooled.
-- Input, simulation, rules, and presentation have separate boundaries.
-- ScriptableObjects are configuration, not mutable runtime state.
+### FielderAgent
+수비수의 이동, 뜬공 포구, 땅볼 인터셉트와 공 처리 동작을 담당합니다.
+
+### RunnerCoordinator
+타자 주자와 기존 주자의 실제 이동을 관리합니다.
+
+### ExistingRunnerDecisionPlanner
+주자 도착 예상 시간과 수비 송구 시간을 비교해 추가 진루 여부를 결정합니다.
+
+### PlayerViewCameraController
+타격, 투구, 인플레이 상황에 맞게 플레이를 확인하기 좋은 시점으로 전환합니다.
+
+## 설계 방향
+
+규칙 판정, 물리 이동, 수비수 움직임, 주루와 UI를 한 클래스에 집중시키지 않고 역할별로 분리했습니다.
+
+특히 페어/파울과 필드 좌표처럼 여러 시스템에서 공통으로 사용하는 규칙은 별도 클래스로 분리해 서로 다른 방향 기준이나 중복 판정이 생기지 않도록 구성했습니다.

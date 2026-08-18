@@ -1,33 +1,38 @@
 # GitHub 포트폴리오 구성 안내
 
-이 저장소는 그대로 GitHub에 업로드했을 때 `README.md`가 포트폴리오 첫 화면으로 보이도록 구성되어 있습니다.
+저장소의 첫 화면에서는 `README.md`를 중심으로 프로젝트를 소개합니다.
 
-## 권장 저장소 구성
+## 권장 구성
 
 ```text
 /
 ├─ README.md
 ├─ PORTFOLIO_KO.md
 ├─ Docs/
-│  ├─ Images/
-│  │  └─ gameplay_main.png
-│  └─ GITHUB_PORTFOLIO_GUIDE_KO.md
+│  ├─ ARCHITECTURE.md
+│  ├─ KOREAN_UI.md
+│  ├─ OPTIMIZATION.md
+│  ├─ GITHUB_PORTFOLIO_GUIDE_KO.md
+│  └─ Images/
+│     └─ gameplay_main.png
 ├─ Assets/
 ├─ Packages/
 └─ ProjectSettings/
 ```
 
-## GitHub에서 보여주는 순서
+## 문서 역할
 
-1. `README.md` 상단의 실제 게임 플레이 이미지
-2. 프로젝트 소개
-3. 핵심 구현 시스템
-4. 대표 문제 해결 사례
-5. 주요 코드 구조
-6. 실행 방법
+- `README.md` — 채용 담당자가 처음 보는 프로젝트 소개
+- `PORTFOLIO_KO.md` — 구현 내용과 면접 설명 포인트 요약
+- `ARCHITECTURE.md` — 주요 게임플레이 코드 구조
+- `KOREAN_UI.md` — 현재 게임 UI와 조작 방식
+- `OPTIMIZATION.md` — 런타임 구조 및 최적화 관점
+- `Images/gameplay_main.png` — 실제 게임 플레이 화면
 
 ## 업로드 전 확인
 
-- `Library/`, `Temp/`, `Logs/`, `Obj/` 폴더는 Git에 올리지 않습니다.
-- `Assets/`, `Packages/`, `ProjectSettings/`는 반드시 포함합니다.
-- README의 이미지는 `Docs/Images/gameplay_main.png` 상대 경로를 사용하므로 별도 URL 없이 GitHub에서 바로 표시됩니다.
+`Library`, `Temp`, `Logs`, `Obj` 등 Unity가 자동 생성하는 폴더는 저장소에 포함하지 않습니다.
+
+`Assets`, `Packages`, `ProjectSettings`와 포트폴리오 문서는 포함합니다.
+
+README의 게임 화면은 `Docs/Images/gameplay_main.png` 상대 경로를 사용하므로 GitHub에서도 바로 표시됩니다.
